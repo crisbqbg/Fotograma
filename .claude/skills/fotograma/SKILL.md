@@ -72,8 +72,9 @@ fotograma rejilla trabajo/<nombre>/momentos/momento_00095500.png --paso 50
 - Lee las coordenadas en los rótulos de la rejilla, no a ojo: las imágenes grandes te llegan
   reducidas. `rejilla` imprime el tamaño real en px.
 - **Las coordenadas van en px de la imagen que usa la guía.** `tiempo` en la guía saca el cuadro a
-  resolución nativa, igual que `capturar`: lee coordenadas sobre `momentos/`. Si prefieres una
-  captura de crv (reescalada a 1920 de ancho), úsala en la guía con `imagen:` y lee sobre ella.
+  resolución nativa, igual que `capturar`: lee coordenadas sobre `momentos/`. Las capturas de crv
+  tienen la misma resolución salvo en videos de más de 1920 px de ancho (crv las reduce); en ese
+  caso úsalas en la guía con `imagen:` y lee sobre ellas.
 - Prueba las anotaciones de una captura antes de seguir:
   ```bash
   fotograma anotar <captura.png> anot.yaml      # anot.yaml: lista de anotaciones o {recorte, anotaciones}
@@ -88,7 +89,8 @@ fotograma rejilla trabajo/<nombre>/momentos/momento_00095500.png --paso 50
 titulo: Cómo <hacer la tarea>
 subtitulo: <para quién / versión>
 fecha: 2026-11-26
-video: ../../<ruta al video>        # o copia/enlace dentro de trabajo/<nombre>
+video: '<ruta al video>'           # relativa a este archivo o absoluta; con / o entre comillas simples
+                                   # ("C:\Users\..." entre comillas dobles rompe el YAML: \U es un escape)
 introduccion: |
   Para qué sirve la guía y qué hace falta antes de empezar.
 estilo: {color: rojo, ancho_max: 1600}
@@ -124,7 +126,8 @@ Tipos de anotación (coordenadas en px de la captura original, antes del recorte
 | `difuminar` | `caja`, `bloque` | **datos sensibles**: correos, nombres, documentos, importes, tokens |
 
 Todos aceptan `color` (`rojo`, `verde`, `azul`, `amarillo`, `naranja`, `morado`, `blanco`, `negro`
-o `#RRGGBB`) y `grosor` donde aplique.
+o `#RRGGBB`), `grosor` donde hay trazo y `tamano` en `numero`, `marcador` y `texto`. Grosor y tamaño
+se dan como si la imagen midiera 1920 px en su lado mayor y escalan con ella.
 
 Criterio:
 - Un paso, una acción. Título en imperativo. El texto dice qué hacer y qué debe aparecer después.

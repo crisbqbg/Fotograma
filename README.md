@@ -55,10 +55,10 @@ Revisa Python, ffmpeg, las dependencias y el modelo, y dice qué falta.
 ## Probarlo
 
 ```
-fotograma ejemplo trabajo/ejemplo --narrar
+fotograma ejemplo trabajo/ejemplo
 ```
 
-Genera un video sintético (una "Agenda de tareas" inventada), lo prepara y arma la guía. `--narrar` le pone voz con la del sistema, si hay una; `--sin-preparar` se salta la transcripción y las capturas. El resultado ya armado también está en el repositorio: abre `ejemplos/agenda/salida/guia.html` en el navegador.
+Genera un video sintético (una "Agenda de tareas" inventada), saca sus capturas y arma la guía en menos de un minuto. Con `--narrar` le pone voz con la del sistema, si hay una, y además lo transcribe: la primera transcripción descarga el modelo de whisper (unos 1,6 GB), así que tarda más. `--sin-preparar` se salta la transcripción y las capturas. El resultado ya armado también está en el repositorio: abre `ejemplos/agenda/salida/guia.html` en el navegador.
 
 ## Uso rápido
 

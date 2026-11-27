@@ -142,7 +142,7 @@ precisión: `fotograma rejilla captura.png` dibuja una cuadrícula con las coord
 
 Colores: `rojo`, `verde`, `azul`, `amarillo`, `naranja`, `morado`, `blanco`, `negro` o `#RRGGBB`.
 Orden de dibujo: primero `difuminar` y `foco`, después el resto en el orden de la lista. El grosor y
-el tamaño de letra se dan como si la imagen tuviera 1920 px de ancho y escalan con ella.
+el tamaño de letra se dan como si la imagen midiera 1920 px en su lado mayor y escalan con ella (así se ven igual en video vertical).
 
 ### 4.6 Documento resuelto (lo que reciben los exportadores)
 

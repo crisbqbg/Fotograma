@@ -49,7 +49,8 @@ En adelante, `fotograma` significa `.venv/Scripts/python -m fotograma` (Windows)
 | `fotograma ejemplo DIR [--narrar] [--sin-preparar]` | Video sintético de ejemplo, preparado y guía |
 
 Formatos (guía, anotaciones, índice, momentos): `docs/diseno.md` sección 4. El ejemplo completo y
-real está en `ejemplos/agenda/` (`guia.yaml` y lo que genera en `salida/`).
+real está en `ejemplos/agenda/` (`guia.yaml` y lo que genera en `salida/`). Su video no se versiona:
+para volver a armar esa guía, primero `fotograma ejemplo ejemplos/agenda` (regenera `demo.mp4`).
 
 ## 3. Dónde van las cosas
 
@@ -65,10 +66,11 @@ real está en `ejemplos/agenda/` (`guia.yaml` y lo que genera en `salida/`).
   más de unos 25 min), lánzalo en segundo plano desde PowerShell y espera el aviso, o pide a la
   persona que lo corra con `! <comando>`. En Git Bash de Windows los procesos en segundo plano
   murieron sin salida: ahí no.
-- **Coordenadas**: crv reescala sus capturas a `--ancho` (1920 por defecto) y `tiempo` en la guía saca
-  el cuadro a resolución NATIVA del video. Las coordenadas de las anotaciones se leen siempre sobre
-  la misma imagen que usa la guía: o `capturar --en` (nativa, igual que `tiempo`) o `imagen:`
-  apuntando al archivo de crv. `rejilla` imprime el tamaño en px de la imagen.
+- **Coordenadas**: `tiempo` en la guía saca el cuadro a resolución NATIVA del video; crv reduce sus
+  capturas a `--ancho` (1920) si el video es más ancho (nunca las agranda). Las coordenadas de las
+  anotaciones se leen siempre sobre la misma imagen que usa la guía: o `capturar --en` (nativa, igual
+  que `tiempo`) o `imagen:` apuntando al archivo de crv. `rejilla` imprime el tamaño en px. Si
+  `fotograma guia` da AVISO de anotación fuera de la imagen o del recorte, casi siempre es eso.
 - **Imágenes reducidas al leerlas**: Claude ve las capturas grandes reducidas; no estimes píxeles a
   ojo, lee los rótulos de `rejilla`.
 - crv con `--dedup-window 1` (ya fijado): con la ventana por defecto descarta volver a una pantalla
@@ -84,8 +86,9 @@ real está en `ejemplos/agenda/` (`guia.yaml` y lo que genera en `salida/`).
 ## 5. Desarrollo
 
 - Código en `src/fotograma/`; diseño, contratos entre módulos y decisiones en `docs/diseno.md`.
-- Pruebas: `.venv/Scripts/python -m pytest -q` (las marcadas `lento` necesitan ffmpeg y algunas crv;
-  se saltan solas si falta). Antes de dar algo por hecho, pruebas en verde.
+- Pruebas: `.venv/Scripts/python -m pytest -q` (macOS/Linux: `.venv/bin/python -m pytest -q`). Las
+  marcadas `lento` necesitan ffmpeg y algunas crv; se saltan solas si falta. Solo las rápidas:
+  `-m "not lento"`. Antes de dar algo por hecho, pruebas en verde.
 - Regenerar el ejemplo tras tocar anotación o exportadores:
   `fotograma ejemplo ejemplos/agenda --narrar` (el video no se versiona; revisar el diff de
   `ejemplos/`, y que no queden rutas personales en los JSON).
