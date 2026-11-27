@@ -7,7 +7,7 @@ fotograma
 Esta guía muestra cómo dar de alta una tarea en **Agenda de tareas**, una aplicación inventada
 para el ejemplo. Cada paso lleva la captura del video con lo que hay que mirar señalado.
 
-- Duración del video: unos 20 segundos.
+- Duración del video: unos 20 segundos (algo más si va narrado).
 - No hace falta ningún permiso especial.
 
 ## Contenido
