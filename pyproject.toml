@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fotograma"
+version = "0.1.0"
+description = "Convierte un video en guias e informes con pasos, capturas anotadas y transcripcion. Todo en local."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = [
+    "Pillow>=10.1",
+    "PyYAML>=6",
+    "python-docx>=1.1",
+]
+
+[project.optional-dependencies]
+# Lo pesado (transcripcion y capturas por cambio de pantalla) va aparte: sin esto aun se pueden
+# anotar capturas, sacar cuadros con ffmpeg y armar guias.
+video = [
+    "faster-whisper>=1.1",
+    "claude-real-video>=0.10.7",
+    "numpy",
+]
+dev = ["pytest>=8"]
+
+[project.scripts]
+fotograma = "fotograma.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "lento: necesita ffmpeg y, si transcribe, el modelo de whisper (se salta solo si falta)",
+]

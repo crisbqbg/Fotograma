@@ -1,0 +1,54 @@
+# Entorno y caches de Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Videos y audio: nunca van al repo (ni los de ejemplo, que se regeneran con 'fotograma ejemplo')
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.webm
+*.m4v
+*.wmv
+*.flv
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.aiff
+*.ogg
+
+# Carpetas de trabajo y salidas intermedias
+trabajo/
+.cuadros/
+dropped/
+source.mp4
+*.rejilla.png
+*.anotada.png
+~$*
+
+# Modelos descargados
+models/
+*.bin
+*.onnx
+*.safetensors
+.cache/
+
+# Secretos y configuracion local
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+secrets*
+.claude/settings.local.json
+
+# Sistema
+.DS_Store
+Thumbs.db
