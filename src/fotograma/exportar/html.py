@@ -115,5 +115,5 @@ def exportar(doc: dict, salida: Path) -> Path:
         f"<body>\n<main>\n{cuerpo}\n</main>\n</body>\n</html>\n"
     )
     ruta = salida / "guia.html"
-    ruta.write_text(pagina, encoding="utf-8")
+    ruta.write_text(pagina, encoding="utf-8", newline="\n")
     return ruta

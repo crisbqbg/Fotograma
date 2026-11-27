@@ -16,17 +16,39 @@ from .util import (FotogramaError, duracion_video, escribir_json, hhmmss, leer_d
                    requerir_programa)
 
 
-def _ejecutar(ffmpeg: str, video, segundo: float, destino: Path) -> None:
-    destino.parent.mkdir(parents=True, exist_ok=True)
+def _intento(ffmpeg: str, video, segundo: float, destino: Path):
+    destino.unlink(missing_ok=True)
     r = subprocess.run(
         [ffmpeg, "-nostdin", "-v", "error", "-y", "-ss", f"{segundo:.3f}", "-i", str(video),
          "-frames:v", "1", str(destino)],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
-    if r.returncode != 0 or not destino.is_file():
+    return r, r.returncode == 0 and destino.is_file()
+
+
+def _ejecutar(ffmpeg: str, video, segundo: float, destino: Path, duracion: float | None = None) -> None:
+    """Saca un cuadro. Cerca del final (menos de 1 s) -ss puede pasarse del ultimo cuadro y ffmpeg
+    no escribe nada: se retrocede de 0,1 s en 0,1 s hasta dar con el ultimo cuadro disponible."""
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    r, ok = _intento(ffmpeg, video, segundo, destino)
+    if ok:
+        return
+    cerca_del_final = duracion is not None and duracion - segundo < 1.0
+    if cerca_del_final:
+        for paso in range(1, 11):
+            atras = segundo - 0.1 * paso
+            if atras < 0:
+                break
+            r, ok = _intento(ffmpeg, video, atras, destino)
+            if ok:
+                return
+    cola = (r.stderr or "").strip()[-300:]
+    if cerca_del_final:
         raise FotogramaError(
-            f"ffmpeg no pudo sacar el cuadro del segundo {segundo:g}: {r.stderr.strip()[-300:]}"
+            f"ffmpeg no pudo sacar el cuadro del segundo {segundo:g}, cerca del final del video "
+            f"(duracion {duracion:.2f} s): {cola}"
         )
+    raise FotogramaError(f"ffmpeg no pudo sacar el cuadro del segundo {segundo:g}: {cola}")
 
 
 def _validar_segundo(segundo: float, duracion: float) -> None:
@@ -43,9 +65,10 @@ def extraer_cuadro(video, segundo: float, destino) -> Path:
     ffmpeg = requerir_programa("ffmpeg")
     if not Path(video).is_file():
         raise FotogramaError(f"No existe el video {video}")
-    _validar_segundo(float(segundo), duracion_video(video))
+    duracion = duracion_video(video)
+    _validar_segundo(float(segundo), duracion)
     destino = Path(destino)
-    _ejecutar(ffmpeg, video, float(segundo), destino)
+    _ejecutar(ffmpeg, video, float(segundo), destino, duracion)
     return destino
 
 
@@ -129,7 +152,7 @@ def extraer_momentos(video, momentos, salida, tope: int = 150) -> list[dict]:
             if previos[clave].get("motivo") is None and m["motivo"] is not None:
                 previos[clave]["motivo"] = m["motivo"]
             continue
-        _ejecutar(ffmpeg, video, m["segundo"], carpeta / archivo)
+        _ejecutar(ffmpeg, video, m["segundo"], carpeta / archivo, duracion)
         previos[clave] = {"archivo": archivo, "segundo": round(m["segundo"], 3),
                           "tiempo": hhmmss(m["segundo"]), "motivo": m["motivo"]}
     todos = [previos[k] for k in sorted(previos)]

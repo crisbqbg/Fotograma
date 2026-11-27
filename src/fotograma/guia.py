@@ -11,13 +11,15 @@ dejaria la captura sin dibujar sin que nadie se entere.
 """
 from __future__ import annotations
 
+import hashlib
 import shutil
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from fotograma import anotar
-from fotograma.util import FotogramaError, corto, leer_datos, parse_tiempo
+from fotograma.util import (FotogramaError, buscar_programa, corto, duracion_video, leer_datos,
+                            parse_tiempo)
 
 CLAVES_GUIA = {"titulo", "subtitulo", "autor", "fecha", "video", "introduccion", "estilo", "pasos"}
 CLAVES_ESTILO = {"color", "grosor", "ancho_max"}
@@ -72,7 +74,8 @@ def _es_par(v) -> bool:
     return isinstance(v, (list, tuple)) and len(v) == 2 and all(isinstance(n, (int, float)) for n in v)
 
 
-def _validar_captura(c, donde: str, base: Path, video: Path | None) -> list[str]:
+def _validar_captura(c, donde: str, base: Path, video: Path | None,
+                     duracion: float | None = None) -> list[str]:
     errores = []
     if not isinstance(c, dict):
         return [f"{donde}: la captura debe ser un objeto con 'tiempo' o 'imagen'."]
@@ -83,7 +86,10 @@ def _validar_captura(c, donde: str, base: Path, video: Path | None) -> list[str]
         errores.append(f"{donde}: lleva 'tiempo' o 'imagen', exactamente uno de los dos.")
     if "tiempo" in c:
         try:
-            parse_tiempo(c["tiempo"])
+            segundo = parse_tiempo(c["tiempo"])
+            if duracion is not None and segundo > duracion:
+                errores.append(f"{donde}: el tiempo {c['tiempo']} pasa de la duracion del video "
+                               f"({duracion:.2f} s).")
         except FotogramaError as e:
             errores.append(f"{donde}: {e}")
         if video is None:
@@ -128,11 +134,17 @@ def validar_guia(guia: dict, base: Path | None = None) -> list[str]:
             if k in estilo and not (isinstance(estilo[k], (int, float)) and estilo[k] > 0):
                 errores.append(f"estilo: '{k}' debe ser un numero mayor que 0.")
 
-    video = None
+    video, duracion = None, None
     if guia.get("video"):
         video = base / str(guia["video"])
         if not video.is_file():
-            errores.append(f"No existe el video {guia['video']} (relativo a {base}).")
+            errores.append(f"No existe el video {guia['video']} (relativo a {base}). Si es el ejemplo "
+                           "del repo, generalo antes con 'fotograma ejemplo <carpeta>'.")
+        elif buscar_programa("ffprobe"):
+            try:
+                duracion = duracion_video(video)
+            except FotogramaError as e:
+                errores.append(str(e))
 
     pasos_reales = [p for p in guia["pasos"] if "seccion" not in p]
     if not pasos_reales:
@@ -159,28 +171,39 @@ def validar_guia(guia: dict, base: Path | None = None) -> list[str]:
             errores.append(f"{donde}: 'capturas' debe ser una lista.")
             continue
         for k, c in enumerate(p["capturas"], 1):
-            errores.extend(_validar_captura(c, f"{donde}, captura {k}", base, video))
+            errores.extend(_validar_captura(c, f"{donde}, captura {k}", base, video, duracion))
     return errores
 
 
 def _cuadro(video: Path, segundo: float, cache: Path) -> Path:
-    """Saca (o reutiliza) el cuadro del segundo pedido a resolucion nativa."""
+    """Saca (o reutiliza) el cuadro del segundo pedido a resolucion nativa.
+
+    La cache va en una subcarpeta por video (ruta, tamano y fecha): si la guia cambia de video,
+    aunque el nuevo sea mas antiguo, no se reutilizan cuadros del anterior.
+    """
     from fotograma import cuadros
 
-    destino = cache / f"t_{segundo:010.3f}.png"
-    if destino.is_file() and destino.stat().st_mtime >= video.stat().st_mtime:
+    info = video.stat()
+    firma = f"{video.resolve()}|{info.st_size}|{info.st_mtime_ns}".encode("utf-8")
+    destino = cache / hashlib.sha1(firma).hexdigest()[:12] / f"t_{segundo:010.3f}.png"
+    if destino.is_file():
         return destino
-    cache.mkdir(parents=True, exist_ok=True)
+    destino.parent.mkdir(parents=True, exist_ok=True)
     return Path(cuadros.extraer_cuadro(video, segundo, destino))
 
 
 def resolver(guia: dict, salida: Path, avisos: list[str] | None = None) -> dict:
-    """Saca, anota y guarda cada captura; devuelve el documento resuelto (diseno.md 4.6)."""
+    """Saca, anota y guarda cada captura; devuelve el documento resuelto (diseno.md 4.6).
+
+    Todo se dibuja en una carpeta temporal que solo al final reemplaza a capturas/: si algo falla a
+    medias, la guia anterior queda entera y con sus imagenes.
+    """
     base = Path(guia["_ruta"]).parent
     estilo = dict(guia.get("estilo") or {})
     ancho_max = estilo.pop("ancho_max", ANCHO_MAX_DEFECTO)
     video = base / str(guia["video"]) if guia.get("video") else None
-    carpeta = salida / "capturas"
+    final_dir = salida / "capturas"
+    carpeta = salida / ".capturas_nuevas"
     if carpeta.exists():
         shutil.rmtree(carpeta)
     carpeta.mkdir(parents=True)
@@ -193,28 +216,36 @@ def resolver(guia: dict, salida: Path, avisos: list[str] | None = None) -> dict:
         numero += 1
         capturas = []
         for k, c in enumerate(p["capturas"], 1):
-            if "tiempo" in c:
-                segundo = parse_tiempo(c["tiempo"])
-                origen, tiempo = _cuadro(video, segundo, salida / ".cuadros"), corto(segundo)
-            else:
-                origen, tiempo = base / str(c["imagen"]), None
-            with Image.open(origen) as im:
-                im.load()
-                anots = c.get("anotaciones") or []
-                if avisos is not None:
-                    avisos.extend(
-                        f"Paso {numero}, captura {k}: {e}"
-                        for e in anotar.validar_anotaciones(anots, im.width, im.height)
-                    )
-                final = anotar.renderizar(im, anots, c.get("recorte"), estilo, ancho_max)
             nombre = f"paso-{numero:02d}-{k}.png"
-            final.save(carpeta / nombre, optimize=True)
-            capturas.append({"archivo": carpeta / nombre, "relativa": f"capturas/{nombre}",
+            try:
+                if "tiempo" in c:
+                    segundo = parse_tiempo(c["tiempo"])
+                    origen, tiempo = _cuadro(video, segundo, salida / ".cuadros"), corto(segundo)
+                else:
+                    origen, tiempo = base / str(c["imagen"]), None
+                with Image.open(origen) as im:
+                    im.load()
+                    anots = c.get("anotaciones") or []
+                    if avisos is not None:
+                        avisos.extend(
+                            f"Paso {numero}, captura {k}: {e}"
+                            for e in anotar.validar_anotaciones(anots, im.width, im.height,
+                                                                recorte=c.get("recorte"))
+                        )
+                    imagen_final = anotar.renderizar(im, anots, c.get("recorte"), estilo, ancho_max)
+                imagen_final.save(carpeta / nombre, optimize=True)
+            except (FotogramaError, OSError, UnidentifiedImageError) as e:
+                shutil.rmtree(carpeta, ignore_errors=True)
+                raise FotogramaError(f"Paso {numero}, captura {k}: {e}") from None
+            capturas.append({"archivo": final_dir / nombre, "relativa": f"capturas/{nombre}",
                              "pie": _texto(c.get("pie")), "tiempo": tiempo})
         bloques.append({"tipo": "paso", "numero": numero, "titulo": _texto(p.get("titulo")),
                         "texto": _texto(p.get("texto")), "nota": _texto(p.get("nota")),
                         "capturas": capturas})
 
+    if final_dir.exists():
+        shutil.rmtree(final_dir)
+    carpeta.rename(final_dir)
     return {k: _texto(guia.get(k)) for k in ("titulo", "subtitulo", "autor", "fecha", "introduccion")} | {
         "bloques": bloques}
 
@@ -232,6 +263,13 @@ def construir_guia(ruta: str | Path, salida: str | Path | None = None,
     if errores:
         raise FotogramaError("La guia tiene errores:\n- " + "\n- ".join(errores))
     salida = Path(salida) if salida else ruta.parent / "salida"
+    capturas_dir = (salida / "capturas").resolve()
+    for p in guia["pasos"]:
+        for c in ([] if "seccion" in p else p["capturas"]):
+            if "imagen" in c and capturas_dir in (ruta.parent / str(c["imagen"])).resolve().parents:
+                raise FotogramaError(
+                    f"La imagen {c['imagen']} esta dentro de {capturas_dir}, que se regenera al armar la "
+                    "guia y se borraria. Muevela a otra carpeta o usa otra salida (-o).")
     salida.mkdir(parents=True, exist_ok=True)
     doc = resolver(guia, salida, avisos)
 

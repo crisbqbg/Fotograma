@@ -30,11 +30,11 @@ def tiene_audio(video: str | os.PathLike) -> bool:
     r = subprocess.run(
         [ffprobe, "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
          "-of", "csv=p=0", str(video)],
-        capture_output=True, text=True,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if r.returncode != 0:
-        raise FotogramaError(f"ffprobe no pudo leer {video}: {r.stderr.strip()[:300]}")
-    return bool(r.stdout.strip())
+        raise FotogramaError(f"ffprobe no pudo leer {video}: {(r.stderr or '').strip()[:300]}")
+    return bool((r.stdout or "").strip())
 
 
 def leer_audio(video: str | os.PathLike):
@@ -69,8 +69,8 @@ def escribir_salidas(salida: str | os.PathLike, datos: dict) -> None:
     """Escribe transcripcion.json, .srt y .txt a partir del dict de 4.1."""
     salida = Path(salida)
     escribir_json(salida / "transcripcion.json", datos)
-    (salida / "transcripcion.srt").write_text(formato_srt(datos["segmentos"]), encoding="utf-8")
-    (salida / "transcripcion.txt").write_text(formato_txt(datos["segmentos"]), encoding="utf-8")
+    (salida / "transcripcion.srt").write_text(formato_srt(datos["segmentos"]), encoding="utf-8", newline="\n")
+    (salida / "transcripcion.txt").write_text(formato_txt(datos["segmentos"]), encoding="utf-8", newline="\n")
 
 
 def _segmento_a_dict(seg) -> dict:
@@ -118,7 +118,14 @@ def transcribir(video, salida, modelo: str = "large-v3-turbo", idioma: str | Non
             'Falta faster-whisper. Instalalo con: pip install -e ".[video]"'
         ) from None
 
-    mod = WhisperModel(modelo, device=dispositivo, compute_type=tipo_calculo, cpu_threads=hilos)
+    try:
+        mod = WhisperModel(modelo, device=dispositivo, compute_type=tipo_calculo, cpu_threads=hilos)
+    except Exception as e:  # sin red, proxy, cache incompleta, modelo inexistente...
+        raise FotogramaError(
+            f"No se pudo cargar el modelo de transcripcion {modelo!r} ({type(e).__name__}: "
+            f"{str(e)[:200]}). La primera vez el modelo se descarga de Hugging Face: hace falta red "
+            "(o proxy configurado), o copiar la cache de modelos de otra maquina."
+        ) from None
     pipeline = BatchedInferencePipeline(model=mod)
     segmentos, info = pipeline.transcribe(
         audio,

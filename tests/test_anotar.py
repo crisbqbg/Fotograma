@@ -213,11 +213,11 @@ def _grosor_vertical(img, x):
 
 
 def test_escalado_de_grosor_con_el_ancho():
-    anot = [{"tipo": "linea", "puntos": [[100, 500], [900, 500]], "grosor": 20}]
-    chica = A.anotar(lienzo(960, 1000), anot)    # k = 0.5
-    grande = A.anotar(lienzo(1920, 1000), anot)  # k = 1
-    doble = A.anotar(lienzo(3840, 1000), anot)   # k = 2
-    assert [_grosor_vertical(i, 500) for i in (chica, grande, doble)] == [10, 20, 40]
+    anot = [{"tipo": "linea", "puntos": [[100, 300], [900, 300]], "grosor": 20}]
+    chica = A.anotar(lienzo(960, 600), anot)    # k = 0.5 (lado mayor 960)
+    grande = A.anotar(lienzo(1920, 600), anot)  # k = 1
+    doble = A.anotar(lienzo(3840, 600), anot)   # k = 2
+    assert [_grosor_vertical(i, 300) for i in (chica, grande, doble)] == [10, 20, 40]
     diminuta = A.anotar(lienzo(100, 100), [{"tipo": "linea", "puntos": [[5, 50], [90, 50]], "grosor": 1}])
     assert _grosor_vertical(diminuta, 50) >= 1  # minimo 1 px
 
@@ -276,3 +276,52 @@ def test_rejilla_gruesa_cada_cinco():
         return sum(1 for dx in range(-4, 5) if out.getpixel((x + dx, 350)) != BLANCO)
 
     assert ancho(500) > ancho(100)
+
+
+# ---- regresiones de la revision
+
+@pytest.mark.parametrize("campo", ["redondeo", "tamano", "opacidad", "bloque", "grosor"])
+def test_numericos_opcionales_como_texto_son_error_y_no_traza(campo):
+    tipo = {"redondeo": "recuadro", "tamano": "numero", "opacidad": "foco", "bloque": "difuminar",
+            "grosor": "recuadro"}[campo]
+    a = {"tipo": tipo, "caja": [1, 1, 5, 5], "en": [5, 5], "valor": 1, campo: "10"}
+    errores = A.validar_anotaciones([a])
+    assert any(campo in e for e in errores)
+
+
+def test_valor_numero_no_valido_es_error():
+    assert A.validar_anotaciones([{"tipo": "numero", "en": [5, 5], "valor": None}])
+    assert A.validar_anotaciones([{"tipo": "numero", "en": [5, 5], "valor": [1]}])
+
+
+def test_escala_usa_el_lado_mayor_en_video_vertical():
+    # 720x1280: k = 1280/1920 = 2/3; antes salia 720/1920 = 0.375 y la linea quedaba finisima.
+    anot = [{"tipo": "linea", "puntos": [[100, 300], [600, 300]], "grosor": 30}]
+    out = A.anotar(lienzo(720, 1280), anot)
+    assert _grosor_vertical(out, 300) == 20
+    assert A._escala(720, 1280) == pytest.approx(1280 / 1920)
+
+
+def test_texto_que_se_sale_de_la_imagen_avisa():
+    ok = {"tipo": "texto", "en": [10, 10], "texto": "Hola"}
+    assert A.validar_anotaciones([ok], 1920, 1080) == []
+    # El ancla (1800, 20) esta dentro, pero el rectangulo del texto no.
+    largo = {"tipo": "texto", "en": [1800, 20], "texto": "Un texto bastante largo", "tamano": 40}
+    avisos = A.validar_anotaciones([largo], 1920, 1080)
+    assert len(avisos) == 1 and "se sale de la imagen" in avisos[0]
+    num = {"tipo": "numero", "en": [5, 5], "valor": 1}
+    assert "se sale de la imagen" in A.validar_anotaciones([num], 1920, 1080)[0]
+    marc = {"tipo": "marcador", "en": [1915, 500]}
+    assert "se sale de la imagen" in A.validar_anotaciones([marc], 1920, 1080)[0]
+
+
+def test_aviso_de_recorte():
+    dentro = {"tipo": "recuadro", "caja": [120, 120, 50, 50]}
+    cruza = {"tipo": "recuadro", "caja": [50, 50, 100, 100]}
+    fuera = {"tipo": "flecha", "desde": [10, 10], "hasta": [60, 40]}
+    avisos = A.validar_anotaciones([dentro, cruza, fuera], 1920, 1080, recorte=[100, 100, 400, 300])
+    assert len(avisos) == 1
+    assert "anotación 3" in avisos[0] and "fuera del recorte" in avisos[0]
+    assert "ya recortada" in avisos[0]
+    assert A.validar_anotaciones([dentro, cruza, fuera], 1920, 1080) == []  # sin recorte: igual que antes
+    assert A.validar_anotaciones([dentro], recorte=[0, 0, 0, 5])  # recorte mal formado

@@ -151,3 +151,55 @@ def test_version(capsys):
         main(["--version"])
     assert e.value.code == 0
     assert "fotograma" in capsys.readouterr().out
+
+
+# ---- regresiones de la revision
+
+def test_anotar_redondeo_texto_no_da_traza(tmp_path, capsys):
+    img = _png(tmp_path / "a.png")
+    datos = tmp_path / "an.yaml"
+    datos.write_text("- {tipo: recuadro, caja: [10, 10, 50, 50], redondeo: '10'}\n", encoding="utf-8")
+    assert main(["anotar", str(img), str(datos)]) == 1
+    err = capsys.readouterr().err
+    assert "error:" in err and "redondeo" in err and "Traceback" not in err
+
+
+def test_anotar_imagen_inexistente_o_no_imagen(tmp_path, capsys):
+    datos = tmp_path / "an.yaml"
+    datos.write_text("[]\n", encoding="utf-8")
+    assert main(["anotar", str(tmp_path / "no.png"), str(datos)]) == 1
+    assert "error:" in capsys.readouterr().err
+    falsa = tmp_path / "x.png"
+    falsa.write_bytes(b"esto no es una imagen")
+    assert main(["anotar", str(falsa), str(datos)]) == 1
+    assert "error:" in capsys.readouterr().err
+    assert main(["rejilla", str(tmp_path / "no.png")]) == 1
+    assert "error:" in capsys.readouterr().err
+    assert main(["rejilla", str(falsa)]) == 1
+    assert "error:" in capsys.readouterr().err
+
+
+def test_anotar_claves_desconocidas(tmp_path, capsys):
+    img = _png(tmp_path / "a.png")
+    datos = tmp_path / "an.yaml"
+    datos.write_text("anotacion: []\nrecorte: [0, 0, 10, 10]\n", encoding="utf-8")
+    assert main(["anotar", str(img), str(datos)]) == 1
+    err = capsys.readouterr().err
+    assert "anotacion" in err and "recorte, anotaciones" in err
+
+
+def test_anotar_avisa_si_cae_fuera_del_recorte(tmp_path, capsys):
+    img = _png(tmp_path / "a.png", 400, 200)
+    datos = tmp_path / "an.yaml"
+    datos.write_text("recorte: [200, 100, 100, 50]\nanotaciones:\n  - {tipo: recuadro, caja: [10, 10, 30, 30]}\n",
+                     encoding="utf-8")
+    assert main(["anotar", str(img), str(datos)]) == 0
+    assert "fuera del recorte" in capsys.readouterr().err
+
+
+def test_archivo_de_datos_utf16_da_error_claro(tmp_path, capsys):
+    img = _png(tmp_path / "a.png")
+    datos = tmp_path / "an.yaml"
+    datos.write_bytes("anotaciones: []\n".encode("cp1252") + "# ñ\n".encode("cp1252"))
+    assert main(["anotar", str(img), str(datos)]) == 1
+    assert "UTF-8" in capsys.readouterr().err

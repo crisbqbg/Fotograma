@@ -27,6 +27,7 @@ dist/
 # Carpetas de trabajo y salidas intermedias
 trabajo/
 .cuadros/
+.capturas_nuevas/
 dropped/
 source.mp4
 *.rejilla.png

@@ -86,3 +86,26 @@ def test_leer_momentos_errores(tmp_path):
     p.write_text('"hola"', encoding="utf-8")
     with pytest.raises(FotogramaError):
         cuadros.leer_momentos(p)
+
+
+@pytest.mark.lento
+@pytest.mark.parametrize("segundo", [2.92, 2.95, 3])
+def test_cuadro_cerca_del_final(tmp_path, segundo):
+    if buscar_programa("ffmpeg") is None:
+        pytest.skip("falta ffmpeg")
+    v = hacer_video(tmp_path / "corto.mp4", 3)
+    ruta = cuadros.extraer_cuadro(v, segundo, tmp_path / "c.png")
+    with Image.open(ruta) as im:
+        assert im.size == (320, 240)
+
+
+def test_error_cerca_del_final_es_claro(tmp_path, monkeypatch):
+    class R:
+        returncode = 0
+        stderr = "Output file is empty"
+
+    monkeypatch.setattr(cuadros.subprocess, "run", lambda *a, **k: R())
+    with pytest.raises(FotogramaError) as e:
+        cuadros._ejecutar("ffmpeg", "v.mp4", 2.95, tmp_path / "c.png", duracion=3.0)
+    assert "cerca del final del video (duracion 3.00 s)" in str(e.value)
+    assert "Output file is empty" in str(e.value)

@@ -64,8 +64,9 @@ def comprobar_entorno_virtual() -> Comprobacion:
 
 def _primera_linea_version(ruta: str) -> str:
     try:
-        r = subprocess.run([ruta, "-version"], capture_output=True, text=True, timeout=20)
-        lineas = (r.stdout or r.stderr).strip().splitlines()
+        r = subprocess.run([ruta, "-version"], capture_output=True, text=True, timeout=20,
+                           encoding="utf-8", errors="replace")
+        lineas = (r.stdout or r.stderr or "").strip().splitlines()
         return lineas[0].strip() if lineas else ""
     except (OSError, subprocess.SubprocessError):
         return ""

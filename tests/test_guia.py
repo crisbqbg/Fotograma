@@ -346,11 +346,11 @@ def test_construir_con_tiempo_usa_cache_de_cuadros(tmp_path):
     })
     g.construir_guia(ruta, formatos=["md"])
     cache = tmp_path / "salida" / ".cuadros"
-    cuadros = sorted(cache.glob("*.png"))
+    cuadros = sorted(cache.rglob("*.png"))
     assert len(cuadros) == 2  # 1.5 s y 2 s; el 1.5 repetido se reutiliza
     marcas = {p.name: p.stat().st_mtime_ns for p in cuadros}
     with Image.open(tmp_path / "salida" / "capturas" / "paso-01-1.png") as im:
         assert im.size == (160, 120)
 
     g.construir_guia(ruta, formatos=["md"])
-    assert {p.name: p.stat().st_mtime_ns for p in cache.glob("*.png")} == marcas  # no se rehicieron
+    assert {p.name: p.stat().st_mtime_ns for p in cache.rglob("*.png")} == marcas  # no se rehicieron

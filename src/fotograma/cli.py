@@ -13,6 +13,8 @@ import argparse
 import sys
 from pathlib import Path
 
+from PIL import UnidentifiedImageError
+
 from fotograma import __version__
 from fotograma.util import FotogramaError, leer_datos
 
@@ -90,17 +92,27 @@ def cmd_indice(a) -> int:
     return 0
 
 
+def _requerir_imagen(ruta: Path) -> None:
+    if not ruta.is_file():
+        raise FotogramaError(f"No existe la imagen {ruta}")
+
+
 def cmd_rejilla(a) -> int:
     from PIL import Image
 
     from fotograma.anotar import rejilla
 
     origen = Path(a.imagen)
+    _requerir_imagen(origen)
     destino = Path(a.salida) if a.salida else origen.with_name(f"{origen.stem}.rejilla.png")
     with Image.open(origen) as im:
+        ancho, alto = im.size
         rejilla(im, paso=a.paso).save(destino)
-    print(f"Rejilla ({im.width}x{im.height} px, cada {a.paso} px) en {destino}")
+    print(f"Rejilla ({ancho}x{alto} px, cada {a.paso} px) en {destino}")
     return 0
+
+
+_CLAVES_ANOTAR = ("recorte", "anotaciones")
 
 
 def cmd_anotar(a) -> int:
@@ -114,12 +126,19 @@ def cmd_anotar(a) -> int:
         datos = {"anotaciones": datos}
     if not isinstance(datos, dict):
         raise FotogramaError("El archivo debe ser una lista de anotaciones o {recorte, anotaciones}.")
+    desconocidas = sorted(str(k) for k in datos if k not in _CLAVES_ANOTAR)
+    if desconocidas:
+        raise FotogramaError(
+            f"Claves no validas en {a.anotaciones}: {', '.join(desconocidas)}. "
+            "Las validas son: recorte, anotaciones."
+        )
     origen = Path(a.imagen)
+    _requerir_imagen(origen)
     destino = Path(a.salida) if a.salida else origen.with_name(f"{origen.stem}.anotada.png")
     with Image.open(origen) as im:
         im.load()
         anots = datos.get("anotaciones") or []
-        for aviso in validar_anotaciones(anots, im.width, im.height):
+        for aviso in validar_anotaciones(anots, im.width, im.height, recorte=datos.get("recorte")):
             print(f"AVISO: {aviso}", file=sys.stderr)
         renderizar(im, anots, datos.get("recorte"), None, a.ancho_max).save(destino)
     print(f"Captura anotada en {destino}")
@@ -254,6 +273,14 @@ def construir_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _describir(e: Exception) -> str:
+    if isinstance(e, UnidentifiedImageError):
+        return f"el archivo no es una imagen valida o esta danado ({e})"
+    if isinstance(e, UnicodeDecodeError):
+        return f"un archivo de texto no esta en UTF-8: guardalo en UTF-8 ({e})"
+    return str(e) or e.__class__.__name__
+
+
 def main(argv: list[str] | None = None) -> int:
     for flujo in (sys.stdout, sys.stderr):
         try:
@@ -268,6 +295,9 @@ def main(argv: list[str] | None = None) -> int:
         return a.func(a) or 0
     except FotogramaError as e:
         print(f"error: {e}", file=sys.stderr)
+        return 1
+    except (OSError, UnidentifiedImageError, UnicodeDecodeError) as e:
+        print(f"error: {_describir(e)}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         return 130

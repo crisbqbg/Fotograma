@@ -66,5 +66,5 @@ def exportar(doc: dict, salida: Path) -> Path:
             elif tiempo:
                 l += [f"*Video {tiempo}*", ""]
     ruta = salida / "guia.md"
-    ruta.write_text("\n".join(l).rstrip() + "\n", encoding="utf-8")
+    ruta.write_text("\n".join(l).rstrip() + "\n", encoding="utf-8", newline="\n")
     return ruta

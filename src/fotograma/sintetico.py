@@ -228,12 +228,13 @@ def _voz_windows(texto: str, destino: Path) -> str | None:
     env = dict(os.environ, FOTOGRAMA_TTS_TEXTO=texto, FOTOGRAMA_TTS_SALIDA=str(destino))
     try:
         r = subprocess.run([ps, "-NoProfile", "-NonInteractive", "-Command", _PS_VOZ],
-                           capture_output=True, text=True, env=env, timeout=120)
+                           capture_output=True, text=True, env=env, timeout=120,
+                           encoding="utf-8", errors="replace")
     except (OSError, subprocess.SubprocessError):
         return None
     if r.returncode != 0 or not destino.is_file():
         return None
-    lineas = r.stdout.strip().splitlines()
+    lineas = (r.stdout or "").strip().splitlines()
     return lineas[-1].strip() if lineas else "es"
 
 
@@ -243,8 +244,9 @@ def _voz_macos(texto: str, destino: Path) -> str | None:
         return None
     voz = None
     try:
-        r = subprocess.run([say, "-v", "?"], capture_output=True, text=True, timeout=30)
-        for linea in r.stdout.splitlines():
+        r = subprocess.run([say, "-v", "?"], capture_output=True, text=True, timeout=30,
+                           encoding="utf-8", errors="replace")
+        for linea in (r.stdout or "").splitlines():
             partes = linea.split()
             # Formato: "Monica   es_ES    # Hola ..." (el nombre puede llevar espacios)
             for i, p in enumerate(partes):
@@ -289,9 +291,9 @@ def _sintetizar(texto: str, destino: Path) -> str | None:
 
 def _ffmpeg(ffmpeg: str, args: list[str], cwd: Path) -> None:
     r = subprocess.run([ffmpeg, "-y", "-loglevel", "error", *args], cwd=cwd,
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
-        raise FotogramaError(f"ffmpeg fallo al armar el video sintetico: {r.stderr.strip()[:500]}")
+        raise FotogramaError(f"ffmpeg fallo al armar el video sintetico: {(r.stderr or '').strip()[:500]}")
 
 
 def generar_video(carpeta: str | os.PathLike, narrar: bool = False) -> dict:
@@ -335,7 +337,7 @@ def generar_video(carpeta: str | os.PathLike, narrar: bool = False) -> dict:
             lineas.append(f"file '{nombre_png}'")
             lineas.append(f"duration {duraciones[i]:.3f}")
         lineas.append(f"file 'p{len(imagenes) - 1}.png'")  # el concat ignora la ultima duracion
-        (tmp / "lista.txt").write_text("\n".join(lineas) + "\n", encoding="utf-8")
+        (tmp / "lista.txt").write_text("\n".join(lineas) + "\n", encoding="utf-8", newline="\n")
 
         entradas = ["-f", "concat", "-safe", "0", "-i", "lista.txt"]
         filtros = []

@@ -205,7 +205,7 @@ def generar_indice(salida, minutos_tramo: float = 5, hueco: float = 15, por_hoja
         texto = _texto_tramo(k + 1, desde, hasta, en_tramo, caps, palabras, tr, hueco, por_hoja,
                              duracion)
         nombre = f"tramo_{k + 1:02d}.md"
-        (carpeta_tramos / nombre).write_text(texto, encoding="utf-8")
+        (carpeta_tramos / nombre).write_text(texto, encoding="utf-8", newline="\n")
         filas.append(f"| {k + 1} | {corto(desde)} | {corto(hasta)} | {len(en_tramo)} | {len(pal)} | "
                      f"{empieza} | [tramos/{nombre}](tramos/{nombre}) |")
 
@@ -234,5 +234,5 @@ def generar_indice(salida, minutos_tramo: float = 5, hueco: float = 15, por_hoja
         "independiente y la numeracion de capturas (#) es global.",
         "",
     ]
-    (salida / "INDICE.md").write_text("\n".join(L), encoding="utf-8")
+    (salida / "INDICE.md").write_text("\n".join(L), encoding="utf-8", newline="\n")
     return {"capturas": len(caps), "tramos": n_tramos, "hojas": len(nombres_hojas)}

@@ -22,7 +22,7 @@ introduccion: |
   Esta guía muestra cómo dar de alta una tarea en **Agenda de tareas**, una aplicación inventada
   para el ejemplo. Cada paso lleva la captura del video con lo que hay que mirar señalado.
 
-  - Duración del video: unos 20 segundos.
+  - Duración del video: unos 20 segundos (algo más si va narrado).
   - No hace falta ningún permiso especial.
 video: demo.mp4
 estilo:
@@ -102,7 +102,7 @@ def escribir_guia(carpeta: Path, pantallas: dict) -> Path:
     """guia.yaml del ejemplo con el segundo central de cada pantalla."""
     tiempos = {p["nombre"]: f"{(p['desde'] + p['hasta']) / 2:.2f}" for p in pantallas["pantallas"]}
     destino = carpeta / "guia.yaml"
-    destino.write_text(GUIA.substitute(tiempos), encoding="utf-8")
+    destino.write_text(GUIA.substitute(tiempos), encoding="utf-8", newline="\n")
     return destino
 
 

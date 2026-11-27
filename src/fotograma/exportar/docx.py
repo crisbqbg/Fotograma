@@ -75,10 +75,13 @@ def _tamano_imagen(ruta: Path, ancho_max: float, alto_max: float) -> tuple[float
     """Ancho y alto en cm manteniendo la proporcion."""
     with Image.open(ruta) as im:
         w, h = im.size
-    ancho = ancho_max
+    # A 96 ppp: una imagen pequena no se agranda (un recorte chico se pixelaria).
+    nat_ancho, nat_alto = w / 96 * 2.54, h / 96 * 2.54
+    ancho = min(ancho_max, nat_ancho)
     alto = ancho * h / w
-    if alto > alto_max:
-        alto = alto_max
+    tope_alto = min(alto_max, nat_alto)
+    if alto > tope_alto:
+        alto = tope_alto
         ancho = alto * w / h
     return ancho, alto
 

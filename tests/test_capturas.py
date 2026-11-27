@@ -1,4 +1,6 @@
 import json
+import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -64,3 +66,37 @@ def test_corrida_real_de_crv(tmp_path):
     datos = json.loads((carpeta / "frames.json").read_text(encoding="utf-8"))
     assert 1 <= len(datos["frames"]) <= 5
     assert not (carpeta / "source.mp4").exists()
+
+
+def test_nombre_carpeta_con_milisegundos():
+    a = capturas.nombre_carpeta(2, 3.5)
+    b = capturas.nombre_carpeta(2, 3.2)
+    assert a == "crv_000002-000003_500" and b == "crv_000002-000003_200" and a != b
+    assert capturas.nombre_carpeta(2, 3) == "crv_000002-000003"
+    assert ":" not in a
+
+
+@pytest.mark.lento
+def test_ancho_no_agranda_el_video(tmp_path, monkeypatch):
+    if buscar_programa("ffmpeg") is None:
+        pytest.skip("falta ffmpeg")
+    video = hacer_video(tmp_path / "v.mp4", 2)  # 320x240
+    comandos = []
+
+    real = subprocess.run
+
+    def falso(cmd, **k):
+        if "-o" not in cmd:  # ffprobe de dimensiones_video: va de verdad
+            return real(cmd, **k)
+        comandos.append(cmd)
+        carpeta = Path(cmd[cmd.index("-o") + 1])
+        carpeta.mkdir(parents=True, exist_ok=True)
+        (carpeta / "frames.json").write_text("{}", encoding="utf-8")
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr(capturas, "_buscar_crv", lambda: ["crv"])
+    monkeypatch.setattr(capturas.subprocess, "run", falso)
+    capturas.capturar_cambios(video, tmp_path / "s")  # pide 1920, el video mide 320
+    assert comandos[0][comandos[0].index("--frame-width") + 1] == "320"
+    capturas.capturar_cambios(video, tmp_path / "s", ancho=200)
+    assert comandos[1][comandos[1].index("--frame-width") + 1] == "200"

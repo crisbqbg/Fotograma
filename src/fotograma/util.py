@@ -1,6 +1,7 @@
 """Utilidades compartidas: tiempos, busqueda de ffmpeg y lectura de JSON/YAML."""
 from __future__ import annotations
 
+import codecs
 import glob
 import json
 import os
@@ -97,11 +98,33 @@ def duracion_video(video: str | os.PathLike) -> float:
     ffprobe = requerir_programa("ffprobe")
     r = subprocess.run(
         [ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(video)],
-        capture_output=True, text=True,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
-    if r.returncode != 0 or not r.stdout.strip():
-        raise FotogramaError(f"ffprobe no pudo leer {video}: {r.stderr.strip()[:300]}")
-    return float(r.stdout.strip())
+    salida = (r.stdout or "").strip()
+    if r.returncode != 0 or not salida:
+        raise FotogramaError(f"ffprobe no pudo leer {video}: {(r.stderr or '').strip()[:300]}")
+    try:
+        return float(salida)
+    except ValueError:
+        raise FotogramaError(f"ffprobe no dio una duracion valida para {video}: {salida[:100]!r}") from None
+
+
+def dimensiones_video(video: str | os.PathLike) -> tuple[int, int]:
+    """(ancho, alto) en pixeles del primer flujo de video segun ffprobe."""
+    ffprobe = requerir_programa("ffprobe")
+    r = subprocess.run(
+        [ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+         "-of", "csv=p=0:s=x", str(video)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    salida = (r.stdout or "").strip()
+    if r.returncode != 0 or not salida:
+        raise FotogramaError(f"ffprobe no pudo leer {video}: {(r.stderr or '').strip()[:300]}")
+    try:
+        ancho, alto = (int(p) for p in salida.splitlines()[0].strip().rstrip("x").split("x")[:2])
+    except ValueError:
+        raise FotogramaError(f"ffprobe no dio dimensiones validas para {video}: {salida[:100]!r}") from None
+    return ancho, alto
 
 
 def leer_datos(ruta: str | os.PathLike) -> object:
@@ -109,7 +132,18 @@ def leer_datos(ruta: str | os.PathLike) -> object:
     ruta = Path(ruta)
     if not ruta.is_file():
         raise FotogramaError(f"No existe el archivo {ruta}")
-    texto = ruta.read_text(encoding="utf-8")
+    crudo = ruta.read_bytes()
+    if crudo.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        codificacion = "utf-16"
+    else:
+        codificacion = "utf-8-sig"
+    try:
+        texto = crudo.decode(codificacion)
+    except UnicodeDecodeError:
+        raise FotogramaError(
+            f"{ruta} no esta en UTF-8 (puede ser cp1252 o UTF-16, por ejemplo por redirigir con '>' "
+            "en PowerShell 5.1): guardalo en UTF-8 y vuelve a intentarlo"
+        ) from None
     if ruta.suffix.lower() in (".yaml", ".yml"):
         import yaml
 
@@ -125,6 +159,6 @@ def leer_datos(ruta: str | os.PathLike) -> object:
 
 def escribir_json(ruta: str | os.PathLike, datos: object) -> None:
     Path(ruta).parent.mkdir(parents=True, exist_ok=True)
-    with open(ruta, "w", encoding="utf-8") as f:
+    with open(ruta, "w", encoding="utf-8", newline="\n") as f:
         json.dump(datos, f, ensure_ascii=False, indent=1)
         f.write("\n")

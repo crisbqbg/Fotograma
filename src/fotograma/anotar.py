@@ -6,8 +6,10 @@ que la captura original no se toca y se puede re-renderizar con otro recorte o a
 es fijo: anotar (coordenadas originales), recortar, reducir; asi las coordenadas escritas por
 una persona o un modelo siguen valiendo sin importar el tamano final.
 
-El grosor y el tamano de letra se expresan como si la imagen midiera 1920 px de ancho y se
-escalan con ancho/1920 para que una captura 4K y una de 1280 se vean con la misma proporcion.
+El grosor y el tamano de letra se expresan como si el lado MAYOR de la imagen midiera 1920 px y
+se escalan con max(ancho, alto)/1920: asi una captura 4K y una de 1280 se ven con la misma
+proporcion, y un video vertical de 720x1280 no deja las marcas diminutas (con ancho/1920 saldrian
+a un tercio del tamano).
 Las formas se dibujan en una capa RGBA y se componen sobre la imagen; la rejilla sirve para
 que quien lea la captura (persona o modelo) obtenga coordenadas fiables.
 """
@@ -93,17 +95,57 @@ def _puntos_de(a: dict) -> list[tuple[float, float]]:
     return pts
 
 
+def _escala(ancho: int, alto: int) -> float:
+    """Factor de escala de grosores y tamanos: lado mayor / 1920."""
+    return max(ancho, alto) / ANCHO_BASE
+
+
+def _medida_texto(a: dict, k: float) -> tuple[float, float]:
+    """Ancho y alto estimados del recuadro de un texto con su fuente y escala."""
+    tam = max(1, round(a.get("tamano", 32) * k))
+    d = ImageDraw.Draw(Image.new("L", (1, 1)))
+    izq, arr, der, aba = d.multiline_textbbox((0, 0), str(a["texto"]), font=_fuente(tam))
+    pad = max(2, round(tam * 0.3))
+    return (der - izq) + 2 * pad, (aba - arr) + 2 * pad
+
+
+def _rect_real(a: dict, k: float) -> tuple[float, float, float, float]:
+    """Rectangulo (x0, y0, x1, y1) que ocupa de verdad una anotacion ya validada."""
+    tipo = a["tipo"]
+    if tipo == "texto":
+        x, y = a["en"]
+        w, h = _medida_texto(a, k)
+        return x, y, x + w, y + h
+    if tipo in ("numero", "marcador"):
+        x, y = a["en"]
+        base = 44 if tipo == "numero" else 40
+        diam = max(4 if tipo == "numero" else 6, round(a.get("tamano", base) * k))
+        r = diam / 2 + (diam * 0.08 if tipo == "marcador" else 0)
+        return x - r, y - r, x + r, y + r
+    pts = _puntos_de(a)
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
 def validar_anotaciones(anotaciones: object, ancho: int | None = None,
-                        alto: int | None = None) -> list[str]:
+                        alto: int | None = None, recorte: list | tuple | None = None) -> list[str]:
     """Errores legibles en espanol; lista vacia si todo esta bien.
 
-    Si se dan ancho y alto, avisa tambien de coordenadas que caen fuera de la imagen.
+    Si se dan ancho y alto, avisa tambien de coordenadas que caen fuera de la imagen y de textos,
+    numeros y marcadores cuyo rectangulo real (estimado con la fuente y la escala max(ancho, alto)/1920)
+    se sale de ella. Si se da `recorte` [x, y, w, h], avisa de cada anotacion que no se cruza con el
+    recorte (suele ser que las coordenadas se leyeron sobre la imagen ya recortada). Las llamadas
+    sin `recorte` siguen funcionando igual.
     """
     if anotaciones is None:
         return []
     if not isinstance(anotaciones, (list, tuple)):
         return ["las anotaciones deben ser una lista"]
     errores: list[str] = []
+    k = _escala(ancho, alto) if ancho and alto else 1.0
+    if recorte is not None and not _es_caja(recorte):
+        errores.append("'recorte' debe ser [x, y, w, h] con numeros y w, h > 0")
+        recorte = None
     for i, a in enumerate(anotaciones, start=1):
         if not isinstance(a, dict):
             errores.append(f"anotación {i}: debe ser un objeto con 'tipo'")
@@ -142,19 +184,34 @@ def validar_anotaciones(anotaciones: object, ancho: int | None = None,
         for campo in _NUMERICOS_OPCIONALES:
             if campo not in a:
                 continue
-            minimo_ok = a[campo] >= 0 if campo == "redondeo" else (_num(a[campo]) and a[campo] > 0)
-            if not (_num(a[campo]) and minimo_ok):
+            v = a[campo]
+            if not (_num(v) and (v >= 0 if campo == "redondeo" else v > 0)):
                 errores.append(f"{pre}: '{campo}' debe ser un número positivo")
         if "opacidad" in a and not (_num(a["opacidad"]) and 0 <= a["opacidad"] <= 1):
             errores.append(f"{pre}: 'opacidad' debe estar entre 0 y 1")
         if "discontinua" in a and not isinstance(a["discontinua"], bool):
             errores.append(f"{pre}: 'discontinua' debe ser verdadero o falso")
-        if ancho and alto and len(errores) == n_antes:
+        if len(errores) != n_antes:
+            continue
+        if ancho and alto:
+            fuera = False
             for x, y in _puntos_de(a):
                 if x < 0 or y < 0 or x > ancho or y > alto:
                     errores.append(f"{pre}: la coordenada ({x:g}, {y:g}) cae fuera de la "
                                    f"imagen de {ancho}x{alto}")
+                    fuera = True
                     break
+            if not fuera and tipo in ("texto", "numero", "marcador"):
+                x0, y0, x1, y1 = _rect_real(a, k)
+                if x0 < -1 or y0 < -1 or x1 > ancho + 1 or y1 > alto + 1:
+                    errores.append(f"{pre}: ocupa aprox. ({x0:.0f}, {y0:.0f})-({x1:.0f}, {y1:.0f}) y se "
+                                   f"sale de la imagen de {ancho}x{alto}")
+        if recorte is not None:
+            x0, y0, x1, y1 = _rect_real(a, k)
+            rx, ry, rw, rh = recorte
+            if x1 <= rx or x0 >= rx + rw or y1 <= ry or y0 >= ry + rh:
+                errores.append(f"{pre}: cae fuera del recorte {list(recorte)}: ¿coordenadas leídas "
+                               "sobre la imagen ya recortada?")
     return errores
 
 
@@ -323,7 +380,7 @@ def anotar(imagen: Image.Image, anotaciones: list[dict] | None,
     if errores:
         raise FotogramaError("; ".join(errores))
     base = imagen.convert("RGBA")
-    k = base.width / ANCHO_BASE
+    k = _escala(base.width, base.height)
     color_def = _color(estilo.get("color", "rojo"))
     grosor_def = estilo.get("grosor", GROSOR_DEFECTO)
     lista = list(anotaciones or [])
@@ -383,7 +440,7 @@ def rejilla(imagen: Image.Image, paso: int = 100) -> Image.Image:
         raise FotogramaError("El paso de la rejilla debe ser un número positivo")
     paso = int(paso)
     base = imagen.convert("RGBA")
-    k = base.width / ANCHO_BASE
+    k = _escala(base.width, base.height)
     capa = Image.new("RGBA", base.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(capa)
     fino, grueso = max(1, round(1 * k)), max(1, round(2 * k))

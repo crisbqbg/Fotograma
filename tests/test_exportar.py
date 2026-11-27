@@ -115,3 +115,18 @@ def test_docx(doc, tmp_path):
 def test_docx_sin_introduccion(doc, tmp_path):
     doc["introduccion"] = None
     assert exp_docx.exportar(doc, tmp_path / "salida").exists()
+
+
+def test_docx_no_agranda_imagenes_pequenas(tmp_path):
+    from PIL import Image
+
+    chica = tmp_path / "chica.png"
+    Image.new("RGB", (96, 48), "white").save(chica)      # 96 ppp: 2,54 x 1,27 cm
+    grande = tmp_path / "grande.png"
+    Image.new("RGB", (3000, 3000), "white").save(grande)
+    ancho, alto = exp_docx._tamano_imagen(chica, 16.0, 20.0)
+    assert ancho == pytest.approx(2.54) and alto == pytest.approx(1.27)
+    ancho, alto = exp_docx._tamano_imagen(grande, 16.0, 20.0)
+    assert ancho == pytest.approx(16.0) and alto == pytest.approx(16.0)
+    ancho, alto = exp_docx._tamano_imagen(grande, 30.0, 20.0)  # manda el alto maximo
+    assert alto == pytest.approx(20.0) and ancho == pytest.approx(20.0)

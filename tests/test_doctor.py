@@ -84,3 +84,12 @@ def test_disco_poco_espacio(monkeypatch):
 
     monkeypatch.setattr(dr.shutil, "disk_usage", lambda ruta: Uso)
     assert dr.comprobar_disco().estado == dr.AVISO
+
+
+def test_version_con_salida_none_no_revienta(monkeypatch):
+    class R:
+        stdout = None
+        stderr = None
+
+    monkeypatch.setattr(dr.subprocess, "run", lambda *a, **k: R())
+    assert dr._primera_linea_version("ffmpeg") == ""

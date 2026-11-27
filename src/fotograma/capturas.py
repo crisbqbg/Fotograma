@@ -21,7 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .util import FotogramaError, buscar_programa, hhmmss, parse_tiempo
+from .util import FotogramaError, buscar_programa, dimensiones_video, hhmmss, parse_tiempo
 
 
 def _buscar_crv() -> list[str]:
@@ -47,12 +47,20 @@ def _sin_separadores(segundos: float) -> str:
     return hhmmss(segundos)[:8].replace(":", "")
 
 
+def _etiqueta_tiempo(segundos: float) -> str:
+    """hhmmss; con milisegundos (no enteros) se anade _mmm para que 3.5 y 3.2 no choquen."""
+    texto = _sin_separadores(segundos)
+    ms = int(round(max(0.0, segundos) * 1000)) % 1000
+    return f"{texto}_{ms:03d}" if ms else texto
+
+
 def nombre_carpeta(desde=None, hasta=None) -> str:
-    """crv sin ventana; crv_000130-000500 con ventana (hhmmss sin separadores)."""
+    """crv sin ventana; crv_000130-000500 con ventana (hhmmss sin separadores; con milisegundos,
+    crv_000002-000003_500)."""
     if desde is None and hasta is None:
         return "crv"
-    d = _sin_separadores(parse_tiempo(desde)) if desde is not None else "000000"
-    h = _sin_separadores(parse_tiempo(hasta)) if hasta is not None else "fin"
+    d = _etiqueta_tiempo(parse_tiempo(desde)) if desde is not None else "000000"
+    h = _etiqueta_tiempo(parse_tiempo(hasta)) if hasta is not None else "fin"
     return f"crv_{d}-{h}"
 
 
@@ -89,6 +97,9 @@ def capturar_cambios(video, salida, max_capturas: int = 150, ancho: int = 1920, 
     if desde is not None and hasta is not None and parse_tiempo(hasta) <= parse_tiempo(desde):
         raise FotogramaError("--hasta debe ser mayor que --desde")
     prefijo = _buscar_crv()
+    # Nunca agrandar: ancho efectivo = min(pedido, nativo). Asi, hasta 1920 de ancho, las capturas
+    # de crv tienen las mismas coordenadas que los cuadros nativos de 'capturar'.
+    ancho = min(int(ancho), dimensiones_video(video)[0])
     destino = Path(salida) / nombre_carpeta(desde, hasta)
     destino.parent.mkdir(parents=True, exist_ok=True)
     cmd = _comando_crv(prefijo, video, destino, max_capturas, ancho, desde, hasta, escena)
