@@ -1,0 +1,265 @@
+{
+ "video": "demo.mp4",
+ "ancho": 1280,
+ "alto": 720,
+ "narrado": true,
+ "voz": "Microsoft Sabina Desktop",
+ "pantallas": [
+  {
+   "nombre": "lista",
+   "desde": 0.0,
+   "hasta": 6.823,
+   "narracion": "Esta es la agenda de tareas. Para crear una tarea, pulsa el botón Nueva tarea.",
+   "elementos": {
+    "barra_superior": [
+     0,
+     0,
+     1280,
+     64
+    ],
+    "boton_nueva_tarea": [
+     1060,
+     12,
+     180,
+     40
+    ],
+    "lista_tareas": [
+     40,
+     130,
+     1200,
+     368
+    ]
+   }
+  },
+  {
+   "nombre": "formulario_vacio",
+   "desde": 6.823,
+   "hasta": 12.472,
+   "narracion": "Se abre un formulario vacío con los campos Título, Fecha y Prioridad.",
+   "elementos": {
+    "barra_superior": [
+     0,
+     0,
+     1280,
+     64
+    ],
+    "boton_nueva_tarea": [
+     1060,
+     12,
+     180,
+     40
+    ],
+    "formulario": [
+     340,
+     100,
+     600,
+     600
+    ],
+    "campo_titulo": [
+     380,
+     210,
+     520,
+     48
+    ],
+    "campo_fecha": [
+     380,
+     310,
+     520,
+     48
+    ],
+    "campo_prioridad": [
+     380,
+     410,
+     520,
+     48
+    ],
+    "boton_guardar": [
+     380,
+     610,
+     150,
+     48
+    ],
+    "boton_cancelar": [
+     550,
+     610,
+     150,
+     48
+    ]
+   }
+  },
+  {
+   "nombre": "prioridad_abierta",
+   "desde": 12.472,
+   "hasta": 17.165,
+   "narracion": "En Prioridad puedes elegir entre alta, media o baja.",
+   "elementos": {
+    "barra_superior": [
+     0,
+     0,
+     1280,
+     64
+    ],
+    "boton_nueva_tarea": [
+     1060,
+     12,
+     180,
+     40
+    ],
+    "formulario": [
+     340,
+     100,
+     600,
+     600
+    ],
+    "campo_titulo": [
+     380,
+     210,
+     520,
+     48
+    ],
+    "campo_fecha": [
+     380,
+     310,
+     520,
+     48
+    ],
+    "campo_prioridad": [
+     380,
+     410,
+     520,
+     48
+    ],
+    "boton_guardar": [
+     380,
+     610,
+     150,
+     48
+    ],
+    "boton_cancelar": [
+     550,
+     610,
+     150,
+     48
+    ],
+    "opcion_alta": [
+     382,
+     464,
+     516,
+     36
+    ],
+    "opcion_media": [
+     382,
+     504,
+     516,
+     36
+    ],
+    "opcion_baja": [
+     382,
+     544,
+     516,
+     36
+    ],
+    "menu_prioridad": [
+     380,
+     462,
+     520,
+     120
+    ]
+   }
+  },
+  {
+   "nombre": "formulario_lleno",
+   "desde": 17.165,
+   "hasta": 21.504,
+   "narracion": "Con los datos completos, pulsa el botón Guardar.",
+   "elementos": {
+    "barra_superior": [
+     0,
+     0,
+     1280,
+     64
+    ],
+    "boton_nueva_tarea": [
+     1060,
+     12,
+     180,
+     40
+    ],
+    "formulario": [
+     340,
+     100,
+     600,
+     600
+    ],
+    "campo_titulo": [
+     380,
+     210,
+     520,
+     48
+    ],
+    "campo_fecha": [
+     380,
+     310,
+     520,
+     48
+    ],
+    "campo_prioridad": [
+     380,
+     410,
+     520,
+     48
+    ],
+    "boton_guardar": [
+     380,
+     610,
+     150,
+     48
+    ],
+    "boton_cancelar": [
+     550,
+     610,
+     150,
+     48
+    ]
+   }
+  },
+  {
+   "nombre": "confirmacion",
+   "desde": 21.504,
+   "hasta": 27.653,
+   "narracion": "Listo. Aparece el mensaje Tarea guardada y la tarea nueva en la lista.",
+   "elementos": {
+    "barra_superior": [
+     0,
+     0,
+     1280,
+     64
+    ],
+    "boton_nueva_tarea": [
+     1060,
+     12,
+     180,
+     40
+    ],
+    "mensaje_guardada": [
+     440,
+     76,
+     400,
+     52
+    ],
+    "tarea_nueva": [
+     40,
+     150,
+     1200,
+     64
+    ],
+    "lista_tareas": [
+     40,
+     150,
+     1200,
+     368
+    ]
+   }
+  }
+ ]
+}

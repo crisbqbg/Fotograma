@@ -1,0 +1,358 @@
+{
+ "video": "demo.mp4",
+ "modelo": "large-v3-turbo",
+ "idioma": "es",
+ "duracion": 27.65,
+ "segundos_proceso": 11.2,
+ "segmentos": [
+  {
+   "inicio": 0.0,
+   "fin": 26.18,
+   "texto": "Esta es la agenda de tareas. Para crear una tarea, pulsa el botón Nueva tarea. Se abre un formulario vacío con los campos Título, Fecha y Prioridad. En Prioridad puedes elegir entre Alta, Media o Baja. Con los datos completos, pulsa el botón Guardar. Listo. Aparece el mensaje Tarea guardada y la tarea nueva en la lista.",
+   "palabras": [
+    {
+     "inicio": 0.0,
+     "fin": 0.32,
+     "palabra": "Esta",
+     "prob": 0.993
+    },
+    {
+     "inicio": 0.32,
+     "fin": 0.52,
+     "palabra": "es",
+     "prob": 1.0
+    },
+    {
+     "inicio": 0.52,
+     "fin": 0.64,
+     "palabra": "la",
+     "prob": 1.0
+    },
+    {
+     "inicio": 0.64,
+     "fin": 0.94,
+     "palabra": "agenda",
+     "prob": 0.861
+    },
+    {
+     "inicio": 0.94,
+     "fin": 1.16,
+     "palabra": "de",
+     "prob": 1.0
+    },
+    {
+     "inicio": 1.16,
+     "fin": 1.6,
+     "palabra": "tareas.",
+     "prob": 0.998
+    },
+    {
+     "inicio": 2.06,
+     "fin": 2.7,
+     "palabra": "Para",
+     "prob": 1.0
+    },
+    {
+     "inicio": 2.7,
+     "fin": 3.02,
+     "palabra": "crear",
+     "prob": 1.0
+    },
+    {
+     "inicio": 3.02,
+     "fin": 3.24,
+     "palabra": "una",
+     "prob": 1.0
+    },
+    {
+     "inicio": 3.24,
+     "fin": 3.56,
+     "palabra": "tarea,",
+     "prob": 1.0
+    },
+    {
+     "inicio": 4.0,
+     "fin": 4.32,
+     "palabra": "pulsa",
+     "prob": 0.999
+    },
+    {
+     "inicio": 4.32,
+     "fin": 4.44,
+     "palabra": "el",
+     "prob": 1.0
+    },
+    {
+     "inicio": 4.44,
+     "fin": 4.76,
+     "palabra": "botón",
+     "prob": 1.0
+    },
+    {
+     "inicio": 4.76,
+     "fin": 5.06,
+     "palabra": "Nueva",
+     "prob": 0.921
+    },
+    {
+     "inicio": 5.06,
+     "fin": 5.36,
+     "palabra": "tarea.",
+     "prob": 0.708
+    },
+    {
+     "inicio": 6.56,
+     "fin": 7.08,
+     "palabra": "Se",
+     "prob": 1.0
+    },
+    {
+     "inicio": 7.08,
+     "fin": 7.3,
+     "palabra": "abre",
+     "prob": 1.0
+    },
+    {
+     "inicio": 7.3,
+     "fin": 7.48,
+     "palabra": "un",
+     "prob": 1.0
+    },
+    {
+     "inicio": 7.48,
+     "fin": 8.04,
+     "palabra": "formulario",
+     "prob": 1.0
+    },
+    {
+     "inicio": 8.04,
+     "fin": 8.42,
+     "palabra": "vacío",
+     "prob": 1.0
+    },
+    {
+     "inicio": 8.42,
+     "fin": 8.62,
+     "palabra": "con",
+     "prob": 1.0
+    },
+    {
+     "inicio": 8.62,
+     "fin": 8.8,
+     "palabra": "los",
+     "prob": 1.0
+    },
+    {
+     "inicio": 8.8,
+     "fin": 9.2,
+     "palabra": "campos",
+     "prob": 1.0
+    },
+    {
+     "inicio": 9.2,
+     "fin": 9.58,
+     "palabra": "Título,",
+     "prob": 0.852
+    },
+    {
+     "inicio": 9.9,
+     "fin": 10.34,
+     "palabra": "Fecha",
+     "prob": 0.999
+    },
+    {
+     "inicio": 10.34,
+     "fin": 10.52,
+     "palabra": "y",
+     "prob": 1.0
+    },
+    {
+     "inicio": 10.52,
+     "fin": 11.06,
+     "palabra": "Prioridad.",
+     "prob": 0.998
+    },
+    {
+     "inicio": 12.22,
+     "fin": 12.68,
+     "palabra": "En",
+     "prob": 1.0
+    },
+    {
+     "inicio": 12.68,
+     "fin": 13.2,
+     "palabra": "Prioridad",
+     "prob": 0.987
+    },
+    {
+     "inicio": 13.2,
+     "fin": 13.52,
+     "palabra": "puedes",
+     "prob": 0.999
+    },
+    {
+     "inicio": 13.52,
+     "fin": 14.0,
+     "palabra": "elegir",
+     "prob": 1.0
+    },
+    {
+     "inicio": 14.0,
+     "fin": 14.22,
+     "palabra": "entre",
+     "prob": 1.0
+    },
+    {
+     "inicio": 14.22,
+     "fin": 14.6,
+     "palabra": "Alta,",
+     "prob": 0.892
+    },
+    {
+     "inicio": 14.9,
+     "fin": 15.24,
+     "palabra": "Media",
+     "prob": 0.994
+    },
+    {
+     "inicio": 15.24,
+     "fin": 15.44,
+     "palabra": "o",
+     "prob": 1.0
+    },
+    {
+     "inicio": 15.44,
+     "fin": 15.74,
+     "palabra": "Baja.",
+     "prob": 0.999
+    },
+    {
+     "inicio": 16.9,
+     "fin": 17.38,
+     "palabra": "Con",
+     "prob": 1.0
+    },
+    {
+     "inicio": 17.38,
+     "fin": 17.56,
+     "palabra": "los",
+     "prob": 1.0
+    },
+    {
+     "inicio": 17.56,
+     "fin": 17.82,
+     "palabra": "datos",
+     "prob": 1.0
+    },
+    {
+     "inicio": 17.82,
+     "fin": 18.56,
+     "palabra": "completos,",
+     "prob": 1.0
+    },
+    {
+     "inicio": 18.82,
+     "fin": 19.26,
+     "palabra": "pulsa",
+     "prob": 1.0
+    },
+    {
+     "inicio": 19.26,
+     "fin": 19.38,
+     "palabra": "el",
+     "prob": 1.0
+    },
+    {
+     "inicio": 19.38,
+     "fin": 19.7,
+     "palabra": "botón",
+     "prob": 1.0
+    },
+    {
+     "inicio": 19.7,
+     "fin": 20.14,
+     "palabra": "Guardar.",
+     "prob": 0.999
+    },
+    {
+     "inicio": 21.37,
+     "fin": 22.01,
+     "palabra": "Listo.",
+     "prob": 0.944
+    },
+    {
+     "inicio": 22.74,
+     "fin": 23.38,
+     "palabra": "Aparece",
+     "prob": 0.999
+    },
+    {
+     "inicio": 23.38,
+     "fin": 23.5,
+     "palabra": "el",
+     "prob": 1.0
+    },
+    {
+     "inicio": 23.5,
+     "fin": 23.94,
+     "palabra": "mensaje",
+     "prob": 1.0
+    },
+    {
+     "inicio": 23.94,
+     "fin": 24.24,
+     "palabra": "Tarea",
+     "prob": 0.998
+    },
+    {
+     "inicio": 24.24,
+     "fin": 24.74,
+     "palabra": "guardada",
+     "prob": 0.937
+    },
+    {
+     "inicio": 24.74,
+     "fin": 24.9,
+     "palabra": "y",
+     "prob": 1.0
+    },
+    {
+     "inicio": 24.9,
+     "fin": 25.02,
+     "palabra": "la",
+     "prob": 1.0
+    },
+    {
+     "inicio": 25.02,
+     "fin": 25.3,
+     "palabra": "tarea",
+     "prob": 0.926
+    },
+    {
+     "inicio": 25.3,
+     "fin": 25.6,
+     "palabra": "nueva",
+     "prob": 0.83
+    },
+    {
+     "inicio": 25.6,
+     "fin": 25.78,
+     "palabra": "en",
+     "prob": 1.0
+    },
+    {
+     "inicio": 25.78,
+     "fin": 25.86,
+     "palabra": "la",
+     "prob": 1.0
+    },
+    {
+     "inicio": 25.86,
+     "fin": 26.18,
+     "palabra": "lista.",
+     "prob": 1.0
+    }
+   ]
+  }
+ ]
+}

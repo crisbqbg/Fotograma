@@ -1,0 +1,3 @@
+1
+00:00:00,000 --> 00:00:26,180
+Esta es la agenda de tareas. Para crear una tarea, pulsa el botón Nueva tarea. Se abre un formulario vacío con los campos Título, Fecha y Prioridad. En Prioridad puedes elegir entre Alta, Media o Baja. Con los datos completos, pulsa el botón Guardar. Listo. Aparece el mensaje Tarea guardada y la tarea nueva en la lista.

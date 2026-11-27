@@ -1,0 +1,81 @@
+# Guía de ejemplo de fotograma. Las coordenadas son px de la captura original (1280x720).
+titulo: Cómo crear una tarea en la Agenda de tareas
+subtitulo: Guía de ejemplo generada con fotograma a partir de un video sintético
+autor: fotograma
+introduccion: |
+  Esta guía muestra cómo dar de alta una tarea en **Agenda de tareas**, una aplicación inventada
+  para el ejemplo. Cada paso lleva la captura del video con lo que hay que mirar señalado.
+
+  - Duración del video: unos 20 segundos.
+  - No hace falta ningún permiso especial.
+video: demo.mp4
+estilo:
+  color: rojo
+  grosor: 9
+  ancho_max: 1280
+pasos:
+  - seccion: Abrir el formulario
+  - titulo: Pulsar Nueva tarea
+    texto: En la pantalla principal, pulsa el botón **Nueva tarea**, arriba a la derecha.
+    tiempo: "3.41"
+    recorte: [560, 0, 720, 420]
+    anotaciones:
+      - {tipo: foco, caja: [1050, 4, 200, 56]}
+      - {tipo: recuadro, caja: [1054, 6, 192, 52], redondeo: 10}
+      - {tipo: flecha, desde: [860, 220], hasta: [1048, 50]}
+      - {tipo: texto, en: [640, 228], texto: "Haz clic aquí"}
+      - {tipo: numero, en: [1030, 32], valor: 1}
+
+  - seccion: Llenar los datos
+  - titulo: Completar los campos
+    texto: |
+      Se abre un formulario con tres campos. Llénalos en este orden:
+
+      1. **Título**: qué hay que hacer.
+      2. **Fecha**: cuándo vence, en formato `dd/mm/aaaa`.
+      3. **Prioridad**: alta, media o baja.
+    tiempo: "9.65"
+    recorte: [320, 90, 640, 620]
+    anotaciones:
+      - {tipo: recuadro, caja: [376, 206, 528, 56], color: azul}
+      - {tipo: recuadro, caja: [376, 306, 528, 56], color: azul}
+      - {tipo: recuadro, caja: [376, 406, 528, 56], color: azul}
+      - {tipo: numero, en: [356, 234], valor: 1, color: azul}
+      - {tipo: numero, en: [356, 334], valor: 2, color: azul}
+      - {tipo: numero, en: [356, 434], valor: 3, color: azul}
+  - titulo: Elegir la prioridad
+    texto: Abre la lista de **Prioridad** y elige una opción. La selección queda escrita en el campo.
+    nota: Si la tarea vence hoy, elige siempre **alta**.
+    capturas:
+      - tiempo: "14.82"
+        pie: La lista abierta, con la opción alta resaltada
+        recorte: [320, 380, 640, 220]
+        anotaciones:
+          - {tipo: resaltado, caja: [382, 464, 516, 36]}
+          - {tipo: marcador, en: [420, 482]}
+      - tiempo: "19.33"
+        pie: La prioridad elegida queda en el campo
+        recorte: [320, 380, 640, 220]
+        anotaciones:
+          - {tipo: recuadro, caja: [376, 406, 528, 56], color: verde}
+
+  - seccion: Guardar y comprobar
+  - titulo: Guardar la tarea
+    texto: Revisa los datos y pulsa **Guardar**. Con **Cancelar** se cierra el formulario sin guardar.
+    nota: En esta captura se difumina la fecha para mostrar cómo ocultar datos sensibles en una guía.
+    tiempo: "19.33"
+    recorte: [320, 90, 640, 620]
+    anotaciones:
+      - {tipo: difuminar, caja: [380, 310, 520, 48]}
+      - {tipo: recuadro, caja: [376, 606, 158, 56], color: rojo}
+      - {tipo: linea, puntos: [[720, 560], [720, 590], [534, 634]], discontinua: true, color: naranja}
+      - {tipo: texto, en: [600, 520], texto: "Guardar", color: naranja}
+      - {tipo: numero, en: [356, 634], valor: 4}
+  - titulo: Comprobar que se guardó
+    texto: Arriba aparece el aviso **Tarea guardada** y la tarea nueva queda la primera de la lista.
+    tiempo: "24.58"
+    anotaciones:
+      - {tipo: recuadro, caja: [436, 72, 408, 60], color: verde, redondeo: 12}
+      - {tipo: resaltado, caja: [40, 150, 1200, 64], color: verde}
+      - {tipo: elipse, caja: [20, 140, 330, 84], color: verde}
+      - {tipo: flecha, desde: [640, 136], hasta: [360, 176], color: verde}
